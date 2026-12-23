@@ -37,6 +37,7 @@ const Pad = (() => {
       say(o) { mine = { ...mine, ...o }; Net.say({ g: mine }); },     // 重要動作：會觸發大螢幕反應
       light(o) { Net.say({ l: { ...Net.last.l, ...o } }); },          // 即時資料：瞄準、力道這類一直變的
       stream(f) { Motion.extra = () => ({ ...Net.last.l, ...f() }); }, // 跟姿態一起每秒送 30 次
+      peek() { const v = view(); return (v && v.l) || {}; },          // 大螢幕用 ctx.live 送來的即時數字
       listen(t, e, f, o) { t.addEventListener(e, f, o); off.push(() => t.removeEventListener(e, f, o)); }, own(f) { off.push(f); }
     });
     ui();

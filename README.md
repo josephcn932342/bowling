@@ -18,10 +18,14 @@ core/             所有遊戲共用
   folk.js         四個水果頭球員
   lobby.js        夜市大廳場景
   audio.js        即時合成的音效
+  party.js        「大家同時玩」共用：倒數、計時、分數、電腦代打（大螢幕）
+  partypad.js     同上，手機的拖曳區和按住鈕
   util.js         小工具
 games/
   index.js        遊戲清單
   bowling/        保齡球（只有選到才會下載）
+  goldfish/       撈金魚：倒手機移動紙網，按住下水，放開撈
+  dicebeef/       骰子牛：往哪邊倒就往哪邊翻，六面都要熟
 lib/              別人寫好的函式庫（three.js、PeerJS、qrcode-generator，都是 MIT 授權）
 ```
 
@@ -63,6 +67,20 @@ Daji.pad.我的遊戲 = ctx => {
   ctx.root.innerHTML = '<h2>搖手機</h2>';
   return { view(g) { /* g 是 tv.js 用 ctx.say 送來的 */ }, stop() {} };
 };
+```
+
+## 大家同時玩的遊戲
+
+`games/index.js` 那一筆加上 `together: true`，沒有手機的球員就會標成「電腦代打」。`tv.js` 用 `Party`：
+
+```js
+const party = Party(ctx, { secs: 60, how: '一句話玩法', unit: ' 分' });
+// 每一格：const ph = party.tick(dt)           'ready' 倒數 | 'play' 進行中 | 'end' 結束
+// party.list[i]：x 往右、y 往前（-1~1，拿平是 0）、hold 按住、down / up 剛按下 / 剛放開、score
+// q.cpu 是 true 時，自己填 x、y，再呼叫 party.edge(q, 要不要按住)
+// party.add(q, 分數)   party.float(位置, 鏡頭, 文字)   party.say('大字', 'top')
+// party.live(q => ({...})) 給每支手機自己的即時數字，手機用 ctx.peek().me[ctx.me] 讀
+// party.look(W, ...) 跟 W.look 一樣，但會自動退到全部人都看得到
 ```
 
 別台裝置傳來的數字和文字，用 `num()`、`text()` 檢查過再用。

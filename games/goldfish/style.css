@@ -1,0 +1,4 @@
+/* 撈金魚：手機上的紙網 */
+#gn{background:#1f8fbe}#gn.dip{background:#0f5f8c}#gn.torn{background:#7a3b4f}
+#gd{--d:1;position:absolute;width:min(78%,42vh);aspect-ratio:1;border-radius:50%;border:12px solid var(--c);background:rgba(255,253,244,calc(.25 + var(--d)*.6));box-shadow:0 0 0 4px rgba(20,35,92,.5)}
+#gn.torn #gd{background:none;border-style:dashed}#gn b,#gn span{color:var(--navy);z-index:1}#gn.torn :is(b,span){color:var(--cream)}#gn span{position:relative;font-weight:700}

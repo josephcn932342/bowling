@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <script>
 /* 每次更新都把 VER 加一：所有檔案會跟著換網址，不會拿到舊的快取 */
-const VER = '4';
+const VER = '5';
 const got = {}; // 每個檔案只下載一次；失敗可以重試
 const css = p => got[p] || (got[p] = new Promise(ok => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = p + '?v=' + VER; l.onload = l.onerror = ok; document.head.append(l); }));
 const load = p => got[p] || (got[p] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = p + '?v=' + VER; s.onload = ok; s.onerror = () => { delete got[p]; s.remove(); no(Error(p)); }; document.head.append(s); }));
@@ -33,8 +33,8 @@ css('core/style.css');
 (async () => {
   const E = id => document.getElementById(id), msg = t => { E('boot').hidden = !t; E('boot').textContent = t; };
   const SIDE = {
-    tv: ['lib/three.min.js', 'lib/peerjs.min.js', 'lib/qrcode.js', 'core/stage.js', 'core/folk.js', 'core/phones.js', 'core/lobby.js', 'core/tv.js'],
-    pad: ['lib/peerjs.min.js', 'core/motion.js', 'core/pad.js']
+    tv: ['lib/three.min.js', 'lib/peerjs.min.js', 'lib/qrcode.js', 'core/stage.js', 'core/folk.js', 'core/phones.js', 'core/lobby.js', 'core/party.js', 'core/tv.js'],
+    pad: ['lib/peerjs.min.js', 'core/motion.js', 'core/partypad.js', 'core/pad.js']
   };
   const run = async side => { E('pick').hidden = true; msg('載入中…'); try { await loadAll(SIDE[side]); } catch { return msg('下載失敗，檢查網路後重新整理。'); } msg(''); (side === 'pad' ? Pad : TV).start(); };
   try { await loadAll(['core/util.js', 'core/net.js', 'core/audio.js', 'games/index.js']); } catch { return msg('下載失敗，檢查網路後重新整理。'); }

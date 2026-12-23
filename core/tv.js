@@ -17,8 +17,8 @@ const TV = (() => {
       <div><b>用手機掃碼，密碼 <span id="code"></span></b><small>不用帳號，朋友也掃同一個碼，最多四支。（第 ${VER} 版）</small><p id="net" role="status">正在開啟連線…</p></div>
     </div>
     <ul id="folks" aria-label="球員"></ul>
-    <h2>選遊戲</h2>
-    <div id="games" role="group" aria-label="遊戲"></div>
+    <div id="games" role="group" aria-label="選遊戲"></div>
+    <p id="line"></p>
     <div id="opts"></div>
     <div class="go"><button id="go" type="button"></button><button id="resume" type="button" hidden>接續上一場</button></div>
   </section>
@@ -76,6 +76,8 @@ const TV = (() => {
       root, players: S.players, opts: optsOf(g), padOf, resume: resume && resume.data,
       phoneless: () => !Net.pads().length,                                      // 沒有任何手機，要用滑鼠鍵盤玩
       say(o) { gsay = o; say(); },                                              // 給手機看的重要狀態（整包換掉）
+      live(o) { Net.say({ l: o }); },                                           // 給手機看的即時數字，一秒最多送十次左右
+      layout(m) { $('tv').dataset.lay = m; },                                   // 'sides'：立體手機排在左右兩邊，給大家同時玩的遊戲
       save(data) { store.set('save', { at: Date.now(), game: id, players: S.players.map(p => ({ name: p.name, c: p.c })), data }); },
       listen(t, k, f, o) { t.addEventListener(k, f, o); off.push(() => t.removeEventListener(k, f, o)); }, // 離開遊戲時自動移除
       top(px) { $('phones').style.setProperty('--bt', px + 'px'); },            // 上方計分表多高，立體手機要讓開
@@ -83,7 +85,7 @@ const TV = (() => {
     });
     if (S.ph === 'play') ui();
   }
-  function leave() { for (const f of off) f(); off = []; if (game && game.stop) game.stop(); game = null; gid = ''; gsay = null; $('game').replaceChildren(); Sound.roll(0, 0); }
+  function leave() { for (const f of off) f(); off = []; if (game && game.stop) game.stop(); game = null; gid = ''; gsay = null; $('game').replaceChildren(); delete $('tv').dataset.lay; Net.say({ l: {} }); Sound.roll(0, 0); Sound.sizzle(0); }
   function home() { leave(); store.set('save', null); saved = null; S.ph = 'lobby'; if (!lobby) lobby = lobbyScene(); sync(); }
   function pick(id) { S.pick = id; store.set('pick', id); Sound.click(); ui(); }
 
@@ -108,9 +110,9 @@ const TV = (() => {
     if (L) {
       const n = Net.pads().length, st = Net.state; $('net').dataset.on = n ? 1 : '';
       $('net').textContent = st === 'off' ? Net.why + '也可以先用滑鼠或鍵盤玩。' : st === 'wait' ? '正在開啟連線…' : Net.taken() ? '手機連到另一個比較新的大螢幕了，重新整理這頁可以搶回來。' : n ? n + ' 支手機已連上' : '等手機連進來…';
-      const rows = S.players.map((q, i) => { const li = el('li'); li.style.setProperty('--c', FRUITS[q.c].c); li.append(el('b', '', q.name), el('span', '', padOf(q) ? '自己的手機' : n ? '共用手機' : '用這台玩')); if (!padOf(q)) { const x = el('button', '', '×'); x.type = 'button'; x.setAttribute('aria-label', '移除 ' + q.name); x.onclick = () => { S.players.splice(i, 1); ui(); }; li.append(x); } return li; });
+      const rows = S.players.map((q, i) => { const li = el('li'); li.style.setProperty('--c', FRUITS[q.c].c); li.append(el('b', '', q.name), el('span', '', padOf(q) ? '自己的手機' : g.together ? (!n && !i ? '用鍵盤玩' : '電腦代打') : n ? '共用手機' : '用這台玩')); if (!padOf(q)) { const x = el('button', '', '×'); x.type = 'button'; x.setAttribute('aria-label', '移除 ' + q.name); x.onclick = () => { S.players.splice(i, 1); ui(); }; li.append(x); } return li; });
       if (S.players.length < 4) { const li = el('li', 'add'), b = el('button', '', '加一位'); b.type = 'button'; b.onclick = add; li.append(b); rows.push(li); } $('folks').replaceChildren(...rows);
-      $('games').replaceChildren(...GAMES.map(x => { const b = el('button'); b.type = 'button'; b.style.setProperty('--g', x.color); b.setAttribute('aria-pressed', x.id === S.pick); b.append(el('b', '', x.name), el('span', '', x.line)); b.onclick = () => pick(x.id); return b; }));
+      $('games').replaceChildren(...GAMES.map(x => { const b = el('button', '', x.name); b.type = 'button'; b.setAttribute('aria-pressed', x.id === S.pick); b.onclick = () => pick(x.id); return b; })); $('line').textContent = g.line;
       const v = optsOf(g), set = (k, val) => { S.opts[g.id] = { ...v, [k]: val }; store.set('opts', S.opts); Sound.click(); ui(); };
       $('opts').replaceChildren(...(g.opts || []).map(o => {
         if (o.pick) { const d = el('div', 'pick'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', o.label); for (const [val, t] of o.pick) { const b = el('button', '', t); b.type = 'button'; b.value = val; b.setAttribute('aria-pressed', val === v[o.id]); b.onclick = () => set(o.id, val); d.append(b); } return d; }

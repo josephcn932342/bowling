@@ -1,0 +1,5 @@
+/* 骰子牛：手機上的六面熟度 */
+#bb{background:#3a3d4c;grid-template:1fr 2.1fr 1fr/1fr 2.1fr 1fr;gap:8px;place-items:stretch;align-content:stretch;padding:12px}
+#bb .fc{border-radius:16px;display:grid;place-items:center;align-content:center;font-style:normal;font-weight:700;font-size:15px;background:#ee7f90;color:#fff;-webkit-text-stroke:3px rgba(20,20,40,.55);paint-order:stroke fill}
+#bb .u{grid-area:1/2}#bb .l{grid-area:2/1}#bb .m{grid-area:2/2;position:relative;overflow:hidden;border:6px solid #14235c}#bb .r{grid-area:2/3}#bb .d{grid-area:3/2}
+#bb .m::after{content:"";position:absolute;left:0;bottom:0;height:12px;width:100%;background:#ffb52e;transform:scaleX(var(--k,0));transform-origin:left}#bb .m.hot{border-color:#ff7a1f}#bb .m.done{border-color:#ffd23f}#bb .m b{-webkit-text-stroke:.12em rgba(20,20,40,.6)}#bh{font-weight:700}
