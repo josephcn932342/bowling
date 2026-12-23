@@ -19,7 +19,7 @@ function Party(ctx, o) {
       if (a) {
         const u = tiltOf(a); if (q.zid !== g.zero) { q.zid = g.zero; q.zero = null; } // 手機按了「重新置中」
         if (!q.zero) q.zero = u; else if (ph === 'ready') q.zero = [lerp(q.zero[0], u[0], 1 - Math.exp(-6 * dt)), lerp(q.zero[1], u[1], 1 - Math.exp(-6 * dt))]; // 倒數時拿的角度就是「平」
-        q.x = clamp((u[0] - q.zero[0]) / 0.5, -1, 1); q.y = clamp((u[1] - q.zero[1]) / 0.45, -1, 1);
+        q.x = clamp((u[0] - q.zero[0]) / 0.5, -1, 1); const f = u[1] - q.zero[1]; q.y = clamp(Math.atan2(Math.sin(f), Math.cos(f)) / 0.52, -1, 1) * (g.fy ? -1 : 1); // fy：手機上按了「上下反過來」
       } else { const j = Array.isArray(l.joy) ? l.joy : [0, 0]; q.x = num(j[0], -1, 1); q.y = num(j[1], -1, 1); }
       q.hold = !!g.hold;
     } else if (ctx.phoneless() && q.i === 0) {

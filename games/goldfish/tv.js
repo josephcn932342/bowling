@@ -24,15 +24,15 @@ Daji.tv.goldfish = ctx => {
     if (q.broke > 0) { q.broke -= dt; if (q.broke <= 0) q.dur = 1; } const wet = play && q.hold && q.broke <= 0;
     if (play && q.broke <= 0) { if (q.down) { Sound.splash(0.5); V.ripple(q.nx, q.nz, 0.55); for (const f of fish) if (!f.by && Math.random() < 0.45 && Math.hypot(f.x - q.nx, f.z - q.nz) < 0.55) f.fear = 0.7; } if (wet) { q.dur -= dt * (0.1 + Math.max(0, q.spd - 0.35) * 0.3); if (q.dur <= 0) tear(q); } if (q.up && q.dur > 0) scoop(q); }
     q.h = lerp(q.h, q.broke > 0 ? 0.8 : wet ? -0.3 : 0.36, 1 - Math.exp(-13 * dt));
-    const { g, paper, torn, mark } = q.net; g.position.set(q.nx, q.h, q.nz); const hx = V.px(q.i) + 0.12, hz = -HZ - 0.5; g.rotation.set(0, Math.atan2(q.nx - hx, q.nz - hz), 0); g.rotateX(q.h > 0 ? 0.1 : 0); paper.visible = q.dur > 0; torn.visible = !paper.visible; paper.material.opacity = 0.35 + 0.5 * Math.max(0, q.dur); paper.material.color.set(q.dur > 0.55 ? '#fffdf4' : q.dur > 0.28 ? '#ffe3b0' : '#ffb39c'); mark.position.set(q.nx, 0.03, q.nz); mark.visible = !wet; mark.material.opacity = q.broke > 0 ? 0.25 : 0.75;
+    const { g, paper, torn, mark } = q.net; g.position.set(q.nx, q.h, q.nz); const hx = V.px(q.i) + 0.2, hz = HZ + 0.6; g.rotation.set(0, Math.atan2(q.nx - hx, q.nz - hz), 0); g.rotateX(q.h > 0 ? 0.1 : 0); paper.visible = q.dur > 0; torn.visible = !paper.visible; paper.material.opacity = 0.35 + 0.5 * Math.max(0, q.dur); paper.material.color.set(q.dur > 0.55 ? '#fffdf4' : q.dur > 0.28 ? '#ffe3b0' : '#ffb39c'); mark.position.set(q.nx, 0.03, q.nz); mark.visible = !wet; mark.material.opacity = q.broke > 0 ? 0.25 : 0.75;
     // 球員：手伸向網子、頭看著網子
-    const f = V.folk[q.p.c], dx = q.nx - hx, dz = q.nz - hz; f.g.visible = true; f.g.position.set(V.px(q.i), -0.36, -HZ - 0.72); f.g.rotation.set(0, clamp(dx * 0.22, -0.5, 0.5), 0); f.hip.rotation.set(0.16 + clamp(dz * 0.09, 0, 0.3), 0, 0); f.head.rotation.set(0.24, clamp(dx * 0.2, -0.5, 0.5), 0); f.arm[0].rotation.set(-0.35, 0, -0.3); f.arm[1].rotation.set(-1.15 + (wet ? 0.2 : 0), 0, clamp(dx * 0.35, -0.6, 0.8));
+    const f = V.folk[q.p.c], dx = q.nx - hx, dz = hz - q.nz; f.g.visible = true; f.g.position.set(V.px(q.i), -0.6, HZ + 0.86); f.g.rotation.set(0, Math.PI - clamp(dx * 0.22, -0.5, 0.5), 0); f.hip.rotation.set(0.16 + clamp(dz * 0.09, 0, 0.3), 0, 0); f.head.rotation.set(0.2, -clamp(dx * 0.2, -0.5, 0.5), 0); f.arm[1].rotation.set(-1, 0, 0.75); f.arm[0].rotation.set(-1.95 + (wet ? 0.25 : 0), 0, -clamp(dx * 0.22, -0.35, 0.5));
   }
   function swim(f, dt) {
     f.ph += dt * (5 + f.v * 16); f.g.tail.rotation.y = Math.sin(f.ph) * (0.28 + f.v * 0.3);
     if (f.by) { // 飛進碗裡
       f.to += dt / 0.75; const q = f.by, b = V.bowls[q.i].position, u = ease(f.to), x0 = q.nx + f.sx * 0.5, z0 = q.nz + f.sz * 0.5; if (f.x0 === undefined) { f.x0 = x0; f.z0 = z0; }
-      f.g.position.set(lerp(f.x0, b.x, u), 0.35 + Math.sin(u * Math.PI) * 0.9 - (1 - u) * 0.1 - u * 0.08, lerp(f.z0, b.z, u)); f.g.rotation.set(Math.sin(f.ph * 2) * 0.3, f.a + f.to * 7, Math.sin(f.ph * 3) * 0.4);
+      f.g.position.set(lerp(f.x0, b.x, u), lerp(0.25, b.y + 0.14, u) + Math.sin(u * Math.PI) * 0.9, lerp(f.z0, b.z, u)); f.g.rotation.set(Math.sin(f.ph * 2) * 0.3, f.a + f.to * 7, Math.sin(f.ph * 3) * 0.4);
       if (f.to >= 1) { V.S.remove(f.g); fish.splice(fish.indexOf(f), 1); const i = q.got; if (V.bowls[q.i].children.length < 9) { const m = V.fish(f.kind); V.S.remove(m); m.scale.multiplyScalar(0.62); m.position.set(Math.cos(i * 2.4) * 0.11, 0.15, Math.sin(i * 2.4) * 0.11); m.rotation.y = i * 2; V.bowls[q.i].add(m); } if (party.ph === 'play' && f.kind !== 3) { const s = Math.random() < 0.5 ? -1 : 1; spawn(mix(), s * (HX - 0.12), rand(-HZ + 0.3, HZ - 0.3)); } } return;
     }
     f.fear = Math.max(0, f.fear - dt); f.turn -= dt; if (f.turn < 0) { f.turn = rand(0.5, 1.8); f.w = rand(-1.3, 1.3); } let ax = Math.sin(f.a) * 0.6, az = Math.cos(f.a) * 0.6, run = 0;
@@ -53,7 +53,7 @@ Daji.tv.goldfish = ctx => {
       if (party.done) { // 冠軍跳起來
         won = won || party.best(); const f = V.folk[won.p.c]; V.folk.forEach(k => { k.g.visible = k === f; }); f.g.position.set(0, 0.3 + Math.abs(Math.sin(t * 5)) * 0.16, 0.4); f.g.rotation.set(0, Math.sin(t * 2) * 0.35, 0); f.hip.rotation.set(0, 0, 0); f.head.rotation.set(0, 0, 0); f.arm[0].rotation.set(0, 0, -2.6 + Math.sin(t * 10) * 0.2); f.arm[1].rotation.set(0, 0, 2.6 - Math.sin(t * 10) * 0.2); for (const q of party.list) q.net.g.visible = q.net.mark.visible = false;
         V.look(0, 1.6, 4.2, 0, 1.05, 0.3, 36, port ? 0 : 0.24); if (!calm && t % 3 < dt) V.confetti(0, 2, 0.6);
-      } else party.look(V, 0, 4.7, 3.55, 0, 0.02, -0.42, 37);
+      } else party.look(V, 0, 5, 4.45, 0, 0, 0.27, 37);
       V.frame(dt, 4);
     },
     phone(p) { const q = party.list.find(q => q.p === p); return { hold: q.hold, pw: Math.max(0, q.dur), label: q.broke > 0 ? '破了' : q.hold ? '撈！' : '按住', st: q.broke > 0 ? '換新的網子…' : q.hold ? '網子在水裡' : '紙網 ' + Math.round(Math.max(0, q.dur) * 100) + '%' }; },

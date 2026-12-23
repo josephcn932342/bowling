@@ -1,4 +1,4 @@
-/* 撈金魚的攤位：一個大水池，球員站在後面。池子中心是原點，水面 y = 0，x 往右、-z 往後。 */
+/* 撈金魚的攤位：一個大水池，球員站在靠近鏡頭的這一側，背對我們，跟玩的人面向同一邊。池子中心是原點，水面 y = 0，x 往右、-z 往後。 */
 function goldfishScene(n) {
   const W = Stage.world({ bg: '#1b1440', fog: [12, 30], fov: 38, sky: '#fff0d6', ground: '#3d5f8f', hemi: 1.7, sunPower: 1.8 }), { T, S, C, mat, mesh, paint, rnd } = W, HX = 2.35, HZ = 1.4;
   W.sun.position.set(1.4, 5.5, 2.6); Object.assign(W.sun.shadow.camera, { left: -3.6, right: 3.6, top: 3.4, bottom: -3.4 });
@@ -39,7 +39,7 @@ function goldfishScene(n) {
   }
   // 球員和他面前的小碗
   const folk = makeFolk(W), bowlG = new T.LatheGeometry([[0, 0], [0.17, 0], [0.25, 0.1], [0.27, 0.2], [0.255, 0.2], [0.235, 0.1], [0.16, 0.02], [0, 0.02]].map(p => new T.Vector2(...p)), 30), px = i => (i - (n - 1) / 2) * (n > 3 ? 1.22 : 1.4);
-  const bowls = Array.from({ length: n }, (_, i) => { const g = new T.Group(); g.position.set(px(i) + 0.3, 0.17, -HZ - 0.22); S.add(g); mesh(bowlG, mat('#fff', { roughness: 0.3 }), 0, 0, 0, g).castShadow = true; mesh(new T.CircleGeometry(0.235, 28).rotateX(-Math.PI / 2), mat('#6fd0ea', { transparent: true, opacity: 0.85 }), 0, 0.14, 0, g); return g; });
+  const bowls = Array.from({ length: n }, (_, i) => { const g = new T.Group(); g.position.set(px(i) - 0.57, -0.12, HZ + 0.5); S.add(g); mesh(bowlG, mat('#fff', { roughness: 0.3 }), 0, 0, 0, g).castShadow = true; mesh(new T.CircleGeometry(0.235, 28).rotateX(-Math.PI / 2), mat('#6fd0ea', { transparent: true, opacity: 0.85 }), 0, 0.14, 0, g); return g; });
   const lan = new T.SphereGeometry(0.17, 18, 14); for (let i = 0; i < 9; i++) { const c = [C.RED, '#ffb52e', '#e5407f'][i % 3], o = mesh(lan, new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.8 }), (i - 4) * 1.05, 2.6 - Math.cos((i - 4) * 0.4) * 0.25, -3.1); o.scale.y = 1.15; }
   let t = 0;
   function frame(dt, stiff) {
