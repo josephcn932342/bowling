@@ -27,6 +27,11 @@ label{display:flex;align-items:center;gap:10px}
 #pick h1,#lobby h1{font:900 clamp(40px,6vw,64px)/1.05 var(--big)}
 #pick button{min-height:84px;font-size:20px;text-align:start}#pick button span{display:block;font-weight:400;font-size:15px}
 </style>
+<style>
+#gate{height:100%;background:var(--red);color:var(--cream);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px}#gate form{width:min(100%,380px);display:grid;gap:14px}#gate h1{font:900 clamp(44px,9vw,72px)/1.05 var(--big);margin-bottom:8px}
+#pw{min-height:64px;border:0;border-radius:14px;background:var(--cream);color:var(--navy);font-size:24px;font-weight:700;padding:8px 18px;width:100%}#gate button{min-height:60px;font-size:20px;background:var(--navy);color:var(--cream)}#gmsg{min-height:24px;font-weight:700}
+</style>
+<main id="gate" hidden><form id="gform"><h1>大吉球館</h1><label for="pw">密碼</label><input id="pw" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="submit">進去</button><p id="gmsg" role="alert"></p></form></main>
 <main id="pick" hidden>
   <h1>大吉球館</h1>
   <p>這台裝置要當什麼？</p>
@@ -60,7 +65,7 @@ label{display:flex;align-items:center;gap:10px}
     <p>手機當手把，這裡當球道。一到四個人輪流丟，也可以共用一支手機。</p>
     <div class="join">
       <svg id="qr" role="img" aria-label="手把連結的 QR 碼"><path fill="#14235c"/></svg>
-      <div><b>用手機掃碼，房號 <span id="code">0</span></b><small>不用帳號，朋友也掃同一個碼。最多四支手機。（第 2 版）</small><p id="net" role="status">正在開啟連線…</p></div>
+      <div><b>用手機掃碼，密碼 <span id="code"></span></b><small>不用帳號，朋友也掃同一個碼。最多四支手機。（第 3 版）</small><p id="net" role="status">正在開啟連線…</p></div>
     </div>
     <ul id="folks" aria-label="球員"></ul>
     <div class="opts"><button id="add" type="button">加一位球員</button><div id="len" role="group" aria-label="局數"><button type="button" value="3">3 局</button><button type="button" value="5">5 局</button><button type="button" value="10">10 局</button></div><label><input type="checkbox" id="bump">開護欄，不洗溝</label></div>
@@ -92,6 +97,23 @@ label{display:flex;align-items:center;gap:10px}
   #over #again{background:var(--navy);color:var(--cream);min-height:60px;font-size:20px}
   @media(max-aspect-ratio:1/1){#over{position:relative;inset:auto;width:auto;flex:none;padding-bottom:84px}}
   </style>
+  <style>
+  #hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+  #phones{position:absolute;display:flex;gap:12px;pointer-events:none}
+  .ph{color:var(--cream);display:flex;flex-direction:column}
+  .slot{flex:1;min-height:0}.tx{display:grid;gap:4px;background:rgba(20,35,92,.88);border-radius:16px;padding:9px 12px 10px;border:3px solid transparent}.ph.hold .tx{border-color:#ffd23f}.ph.off .tx{background:rgba(60,62,82,.9)}
+  .tx b{background:var(--c);color:var(--ink);border-radius:8px;padding:1px 10px;justify-self:start;max-width:100%;white-space:nowrap;overflow:hidden}.st{font-size:15px;font-weight:700;line-height:1.3}.tx small{font-size:13px;opacity:.85}
+  .bar{height:12px;border-radius:6px;background:rgba(255,243,217,.22);overflow:hidden}.bar u{display:block;height:100%;background:#ffb52e;transform:scaleX(0);transform-origin:left}
+  #tv[data-ph=lobby] #phones{right:18px;bottom:74px;width:calc(55% - 36px);justify-content:center}#tv[data-ph=lobby] .ph{flex:0 1 172px;height:clamp(200px,49vh,400px)}
+  #tv:not([data-ph=lobby]) #phones{inset:calc(var(--bt,90px) + 14px) max(14px,env(safe-area-inset-right)) 74px max(14px,env(safe-area-inset-left));flex-direction:column;align-items:flex-start}
+  #tv:not([data-ph=lobby]) .ph{width:128px;height:138px}#tv:not([data-ph=lobby]) .ph:not(.big) :is(.bar,small){display:none}#tv:not([data-ph=lobby]) .ph:not(.big) .st{font-size:13px}#tv:not([data-ph=lobby]) .ph:not(.big) .tx{padding:4px 8px 6px}
+  #tv:not([data-ph=lobby]) .ph.big{position:absolute;right:0;bottom:0;width:250px;height:min(470px,100%)}#tv:not([data-ph=lobby]) .ph.big .tx b{font-size:20px}#tv:not([data-ph=lobby]) .ph.big .st{font-size:18px}
+  #tv[data-ph=over] #phones{display:none}
+  @media(max-width:700px){#tv:not([data-ph=lobby]) .ph:not(.big){display:none}#tv:not([data-ph=lobby]) #phones{bottom:calc(200px + env(safe-area-inset-bottom))}#tv:not([data-ph=lobby]) .ph.big{width:150px;height:min(270px,100%)}#tv:not([data-ph=lobby]) .ph.big .st{font-size:15px}}
+  @media(max-height:560px) and (min-aspect-ratio:1/1){#tv:not([data-ph=lobby]) .ph.big{width:170px}#tv:not([data-ph=lobby]) .ph:not(.big){display:none}}
+  @media(max-aspect-ratio:1/1){#tv[data-ph=lobby] #phones{position:relative;inset:auto;width:auto;background:var(--navy);padding:8px 12px 10px;order:1}#tv[data-ph=lobby] .ph{height:210px;flex-basis:110px}#tv[data-ph=lobby] #lobby{order:2}#phones:empty{display:none!important}}
+  </style>
+  <ul id="phones" aria-label="手機狀態"></ul>
   <header id="board" hidden><div id="rows"></div><div id="chips"></div></header>
   <div id="call" role="status" hidden></div>
   <section id="turn" hidden>
@@ -106,6 +128,7 @@ label{display:flex;align-items:center;gap:10px}
     <button id="charge" type="button">蓄力，放開出手（空白鍵）</button>
   </form>
   <section id="over" hidden><h2 id="winner"></h2><ol id="ranks"></ol><button id="again" type="button">再來一場</button><button id="home" type="button">回到大廳</button></section>
+  <canvas id="hud" aria-hidden="true"></canvas>
   <nav id="tools"><button id="quit" type="button" hidden>結束這場</button><button id="mute" type="button">開聲音</button><button id="full" type="button">全螢幕</button></nav>
 </main>
 
@@ -113,7 +136,7 @@ label{display:flex;align-items:center;gap:10px}
 #pad{height:100%;background:var(--c);display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow-y:auto}
 #pad section{flex:1;display:flex;flex-direction:column;gap:14px}#plane{font-weight:700;min-height:24px}
 #p-join,#p-setup{justify-content:center}#pad h2{font:900 34px/1.1 var(--big)}
-#jgo{display:grid;gap:10px}#jcode{min-height:72px;border:0;border-radius:14px;background:var(--cream);text-align:center;font:900 38px/1 var(--big);letter-spacing:.12em;width:100%}#jgo button{min-height:64px;font-size:20px;background:var(--navy);color:var(--cream)}#tvs{display:grid;gap:10px}#tvs button,#pgo{min-height:64px;font:900 22px/1 var(--big);background:var(--navy);color:var(--cream)}
+#tvs{display:grid;gap:10px}#tvs button,#pgo{min-height:64px;font:900 22px/1 var(--big);background:var(--navy);color:var(--cream)}
 #fruit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#fruit button{background:var(--c);border:3px solid rgba(26,26,58,.25);padding:4px;color:var(--ink)}#fruit [aria-pressed=true]{border-color:var(--navy);background:var(--cream)}
 #name{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--cream);padding:8px 14px;font-size:18px;user-select:text;-webkit-user-select:text}
 .fld{display:grid;gap:4px;font-weight:700}
@@ -125,18 +148,19 @@ label{display:flex;align-items:center;gap:10px}
 #hold::before{content:"";position:absolute;inset:auto 0 0 0;height:100%;background:#ffb52e;transform:scaleY(var(--w));transform-origin:bottom}
 #p-play[data-held="1"] #hold{background:var(--deep)}#p-play:not([data-on="1"]) :is(#hold,#slide,#aimer){opacity:.4;pointer-events:none}
 #sb{width:86px;height:86px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 8%,var(--c) 30%,var(--d));margin-top:12px}
-.foot{display:flex;gap:8px;align-items:center;justify-content:space-between}#mode{background:none;padding:4px 0;text-decoration:underline;color:var(--ink)}
+.foot{display:flex;gap:8px;align-items:center;justify-content:space-between}#aimtv{background:var(--navy);color:var(--cream)}#mode,#aimtv2{background:none;padding:4px 0;text-decoration:underline;color:var(--ink)}
 #men2{background:var(--navy);color:var(--cream)}
 </style>
 <main id="pad" hidden>
-  <p id="plane"></p><small id="ver" style="position:fixed;right:10px;top:max(10px,env(safe-area-inset-top));opacity:.6">第 2 版</small>
-  <section id="p-join"><h2>找大螢幕</h2><p id="jmsg" role="status">輸入大螢幕上的五位數字。</p><form id="jgo"><input id="jcode" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="off" aria-label="房號" placeholder="12345"><button type="submit">連線</button></form><div id="tvs"></div></section>
+  <p id="plane"></p><small id="ver" style="position:fixed;right:10px;top:max(10px,env(safe-area-inset-top));opacity:.6">第 3 版</small>
+  <section id="p-join"><h2>找大螢幕</h2><p id="jmsg" role="status">連線中…</p></section>
   <section id="p-setup" hidden>
     <h2>選你的球員</h2>
     <div id="fruit" role="group" aria-label="球員"></div>
     <div class="fld"><label for="name">名字</label><input id="name" maxlength="8" autocomplete="off" placeholder="不填就用水果名"></div>
     <div class="box"><p id="mmsg" role="status"></p><button id="men" type="button">開啟體感</button>
       <label for="auto"><input id="auto" type="checkbox">自動出手（不用放開，手機比較不會飛出去）</label>
+      <button id="aimtv" type="button" hidden>手機指著大螢幕，按這裡對正</button>
       <label for="gain"><span style="flex:none">靈敏度</span><input id="gain" type="range" min="0.6" max="1.8" step="0.05"></label></div>
     <button id="pgo" type="button">開始比賽</button>
     <p>揮之前先看看四周，手機握緊，最好套上腕繩。</p>
@@ -153,7 +177,7 @@ label{display:flex;align-items:center;gap:10px}
     <button id="men2" type="button" hidden>開啟體感</button>
     <button id="hold" type="button"><b>按住</b><small>手臂垂下往後擺，再往前揮</small></button>
     <div id="slide" hidden><span>按住球，往上滑出去</span><span id="sb"></span></div>
-    <div class="foot"><button id="mode" type="button">改用滑動</button></div>
+    <div class="foot"><button id="mode" type="button">改用滑動</button><button id="aimtv2" type="button" hidden>對正螢幕</button></div>
   </section>
 </main>
 
@@ -2941,7 +2965,7 @@ const Sound = (() => {
 })();
 </script>
 <script>
-/* 連線（獨立版），不需要帳號。大螢幕開一個五位數房間，手機掃碼或輸入號碼加入。
+/* 連線（獨立版），不需要帳號。全站共用一個密碼，密碼對了就進同一個房間。
    兩條路同時走，哪條先到就用哪條：
    1. WebRTC 直連（PeerJS 牽線），延遲最低。
    2. 公用 MQTT 伺服器轉送，手機和電腦不能直連時也能玩。
@@ -2992,40 +3016,44 @@ class Relay {
 }
 
 const RELAYS = window.RELAYS || ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const PASSWORD = 'joseph'; // 先固定用這個密碼；寫在網頁裡，看得懂程式的人找得到，不是真的防護
+const ROOM = (() => { let h = 2166136261; for (const c of 'daji3:' + PASSWORD) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0).toString(36); })();
+const LIGHT = ['phi', 'o', 'pw', 'tp', 'aim', 'pt', 'po'], SLOTS = 3; // LIGHT：每秒更新很多次、不必重畫介面的欄位
+const heavy = s => JSON.stringify(s, (k, v) => LIGHT.includes(k) ? undefined : v);
 const Net = {
-  me: Math.random().toString(36).slice(2, 12), q: 0, state: 'wait', why: '', role: '', code: 0, fns: [], last: {}, all: new Map(), relays: [], peer: null, t0: 0, lastRelay: 0,
-  fresh: () => 10000 + Math.floor(Math.random() * 90000),
+  me: Math.random().toString(36).slice(2, 12), born: Date.now(), q: 0, state: 'wait', why: '', role: '', fns: [], last: {}, all: new Map(), relays: [], peer: null, slot: 0, tries: [], t0: 0, lastRelay: 0,
   init(role) {
-    this.role = role; setInterval(() => this.beat(), 1000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { for (const r of this.relays) if (!r.ready) { r.wait = 1500; r.open(); } this.beat(); } });
-    if (role === 'tv') { this.last.code = TV.S.code; this.go(TV.S.code); } else this.fire();
-  },
-  join(code) { this.go(code); },
-  topic(who) { return `daji-bowling-v2/${this.code}/${who}`; },
-  go(code) {
-    this.code = code; this.why = ''; this.all.clear(); this.t0 = Date.now(); this.relays.forEach(r => r.end()); this.set('wait');
-    const other = this.role === 'tv' ? 'pad' : 'tv';
+    this.role = role; this.t0 = Date.now(); if (role === 'tv') this.last.born = this.born;
+    setInterval(() => this.beat(), 1000);
+    document.addEventListener('visibilitychange', () => { this.say({ vis: document.hidden ? 0 : 1 }); if (!document.hidden) { for (const r of this.relays) if (!r.ready) { r.wait = 1500; r.open(); } this.beat(); } });
+    const other = role === 'tv' ? 'pad' : 'tv';
     this.relays = RELAYS.map(u => new Relay(u, this.topic(other), m => this.got(m, null), () => { this.send(); this.check(); }));
     this.rtc();
   },
-  // ── WebRTC 直連 ──
+  topic: who => `daji-bowling-v3/${ROOM}/${who}`,
+  // ── WebRTC 直連。大螢幕佔一個位子（最多三個，舊分頁沒關也不會卡住），手機三個位子都找 ──
   rtc() {
-    clearTimeout(this.rt); if (this.peer) { const p = this.peer; this.peer = null; try { p.destroy(); } catch {} }
+    if (this.peer) { const p = this.peer; this.peer = null; try { p.destroy(); } catch {} }
     if (!window.RTCPeerConnection || !window.Peer) return;
-    const id = 'daji-bowling-v2-' + this.code, o = window.PEER_OPTS || {}, tv = this.role === 'tv'; let p;
-    try { p = this.peer = tv ? new Peer(id, o) : new Peer(o); } catch { return; }
-    const again = ms => { if (this.peer !== p) return; clearTimeout(this.rt); this.rt = setTimeout(() => { if (this.peer === p) this.rtc(); }, ms); };
-    p.on('open', () => { this.check(); if (tv) return; const c = p.connect(id, { reliable: true, serialization: 'json' }); this.wire(c); again(20000); });
+    const o = window.PEER_OPTS || {}, tv = this.role === 'tv', id = n => `daji-v3-${ROOM}-${n}`; let p; this.tries = []; this.pt0 = Date.now();
+    try { p = this.peer = tv ? new Peer(id(this.slot), o) : new Peer(o); } catch { return; }
+    p.on('open', () => { this.check(); if (!tv) this.scan(); });
     p.on('connection', c => { if (tv && this.all.size < 8) this.wire(c); else c.close(); });
     p.on('disconnected', () => setTimeout(() => { if (this.peer === p && !p.destroyed && p.disconnected) p.reconnect(); }, 2000));
-    p.on('error', e => { if (e.type === 'unavailable-id' || e.type === 'peer-unavailable') again(8000); else if (e.type !== 'webrtc' && e.type !== 'network') again(15000); });
-    this.again = again;
+    p.on('error', e => {
+      if (this.peer !== p) return;
+      if (e.type === 'unavailable-id') { this.slot = (this.slot + 1) % SLOTS; setTimeout(() => { if (this.peer === p) this.rtc(); }, this.slot ? 50 : 4000); }
+      else if (p.destroyed) setTimeout(() => { if (this.peer === p) this.rtc(); }, 5000);
+    });
+    this.rid = id;
+  },
+  scan() { // 手機：沒連上的位子每 12 秒再找一次，正在連的不去打斷
+    const p = this.peer; if (!p || !p.open || p.disconnected) return;
+    for (let n = 0; n < SLOTS; n++) { const t = this.tries[n]; if (t && (t.c.open || Date.now() - t.at < 12000)) continue; if (t) try { t.c.close(); } catch {} const c = p.connect(this.rid(n), { reliable: true, serialization: 'json' }); if (c) { this.tries[n] = { c, at: Date.now() }; this.wire(c); } }
   },
   wire(c) {
-    c.on('open', () => { if (this.role === 'pad') clearTimeout(this.rt); this.push(c); });
-    c.on('data', m => this.got(m, c));
-    c.on('close', () => { for (const e of this.all.values()) if (e.c === c) e.c = null; if (this.role === 'pad' && this.again) this.again(4000); });
-    c.on('error', () => {});
+    c.on('open', () => this.push(c)); c.on('data', m => this.got(m, c)); c.on('error', () => {});
+    c.on('close', () => { for (const e of this.all.values()) if (e.c === c) e.c = null; });
   },
   push(c) { try { if (c.open) c.send({ u: this.me, q: ++this.q, s: this.last }); } catch {} },
   // ── 收發 ──
@@ -3034,50 +3062,43 @@ const Net = {
     if (c && JSON.stringify(m).length > 4000) return;
     if (m.s.r !== (this.role === 'tv' ? 'pad' : 'tv')) return;
     let e = this.all.get(m.u);
-    if (!e) { if (this.all.size >= 8) return; if (this.role === 'pad') this.all.clear(); this.all.set(m.u, e = { peer: m.u, presence: {}, q: 0, c: null, sameTab: false, isMe: true, kind: 'viewer', guest: false }); setTimeout(() => this.send(), 0); }
+    if (!e) { if (this.all.size >= 8) return; this.all.set(m.u, e = { peer: m.u, presence: {}, q: 0, c: null, rtt: 0 }); setTimeout(() => this.send(), 0); }
     e.seen = Date.now(); if (c) { e.c = c; e.cs = e.seen; } if (m.q <= e.q) return; e.q = m.q;
-    const j = JSON.stringify(m.s); if (j === e.j) return; e.j = j; e.presence = m.s;
-    if (this.role === 'pad') this.state = 'on'; this.fire();
+    const old = e.presence; e.presence = m.s;
+    if (this.role === 'pad') { if (m.s.pt && m.s.pt !== old.pt) this.say({ po: m.s.pt }); this.state = 'on'; }
+    else if (m.s.po && m.s.po !== old.po) { const t = Date.now() - m.s.po; if (t >= 0 && t < 5000) e.rtt = e.rtt ? e.rtt * 0.6 + t * 0.4 : t; }
+    const j = heavy(m.s); if (j !== e.j) { e.j = j; this.fire(); }
   },
-  live(e) { return e.c && e.c.open && Date.now() - (e.cs || 0) < 5000; },
-  say(p) { Object.assign(this.last, p); this.send(Object.keys(p).every(k => k === 'phi')); },
-  send(light) { // light：只有手臂角度，直連通了就不必再走轉送
-    if (!this.code) return; const m = { u: this.me, q: ++this.q, s: this.last };
+  live(e) { return !!(e && e.c && e.c.open && Date.now() - (e.cs || 0) < 5000); },
+  say(p) { Object.assign(this.last, p); this.send(Object.keys(p).every(k => LIGHT.includes(k))); },
+  send(light) { // 直連通了，輕量更新就不必再走轉送
+    if (!this.role) return; const m = { u: this.me, q: ++this.q, s: this.last };
     let need = !this.all.size || !light; for (const e of this.all.values()) { if (e.c && e.c.open) try { e.c.send(m); } catch {} if (!this.live(e)) need = true; }
-    const now = Date.now(); if (!need || (light && now - this.lastRelay < 90)) return; this.lastRelay = now;
-    const s = JSON.stringify(m), t = this.topic(this.role); for (const r of this.relays) r.pub(t, s);
+    if (!need) return; const now = Date.now();
+    if (light && now - this.lastRelay < 100) { if (!this.late) this.late = setTimeout(() => { this.late = 0; this.send(true); }, 100); return; }
+    this.lastRelay = now; const s = JSON.stringify(m), t = this.topic(this.role); for (const r of this.relays) r.pub(t, s);
   },
   beat() {
-    if (!this.code) return; this.n = (this.n || 0) + 1; if (this.n % 2 === 0 || !this.all.size) this.send(); if (this.n % 15 === 0) this.relays.forEach(r => r.ping());
-    for (const [k, e] of this.all) if (Date.now() - e.seen > 9000) { this.all.delete(k); this.t0 = Date.now(); if (this.role === 'pad') this.state = 'wait'; this.fire(); }
+    this.n = (this.n || 0) + 1; if (this.role === 'tv' && this.n % 2 === 0) this.last.pt = Date.now();
+    if (this.n % 2 === 0 || !this.all.size) this.send(); if (this.n % 15 === 0) this.relays.forEach(r => r.ping()); if (this.role === 'pad') this.scan();
+    let gone = 0; for (const [k, e] of this.all) if (Date.now() - e.seen > 7000) { this.all.delete(k); gone = 1; } if (gone) { this.t0 = Date.now(); if (this.role === 'pad' && !this.all.size) this.state = 'wait'; this.fire(); }
     this.check();
   },
   check() {
-    if (!this.code) return; const up = this.relays.some(r => r.ready) || !!(this.peer && this.peer.open), age = Date.now() - this.t0; let s = this.state, w = this.why;
+    const up = this.relays.some(r => r.ready) || !!(this.peer && this.peer.open), age = Date.now() - this.t0; let s, w = this.why;
+    const v = document.getElementById('ver'), e = this.tvs()[0]; if (v && this.role === 'pad') v.textContent = '第 3 版 ' + (e ? (this.live(e) ? '直連' : '轉送') : `P${this.peer && this.peer.open ? 1 : 0} R${this.relays.map(r => +r.ready).join('')}`);
     if (this.role === 'tv') { s = up ? 'on' : age > 12000 ? 'off' : 'wait'; w = '連不上網路伺服器，換個網路試試。'; }
     else if (this.all.size) s = 'on';
-    else if (age > 7000) { s = 'off'; w = up ? `找不到房號 ${this.code}，確認大螢幕還開著、號碼一樣。還在繼續找…` : '這支手機連不上網路伺服器，換個網路（例如關掉 Wi-Fi 用行動網路）試試。'; }
+    else if (age > 7000) { s = 'off'; w = up ? '還沒看到大螢幕。請在電腦打開同一個網址，輸入一樣的密碼。會自動接上。' : '這支手機連不上網路伺服器，換個網路（例如關掉 Wi-Fi 用行動網路）試試。'; }
     else s = 'wait';
-    // 右上角的小字：直連或轉送；還沒連上時顯示 P=牽線伺服器、R=三台轉送伺服器（1 通 0 不通）
-    const v = document.getElementById('ver'), e = [...this.all.values()][0]; if (v && this.role === 'pad') v.textContent = '第 2 版 ' + (e ? (this.live(e) ? '直連' : '轉送') : `P${this.peer && this.peer.open ? 1 : 0} R${this.relays.map(r => +r.ready).join('')}`);
     if (s !== this.state || w !== this.why) { this.state = s; this.why = w; this.fire(); }
   },
-  set(s) { this.state = s; this.fire(); },
   fire() { for (const f of this.fns) f(); },
   on(f) { this.fns.push(f); },
-  tvs() { return this.role === 'pad' ? [...this.all.values()] : []; },
-  pads() { return this.role === 'tv' ? [...this.all.values()] : []; }
+  tvs() { return this.role === 'pad' ? [...this.all.values()].sort((a, b) => (b.presence.born || 0) - (a.presence.born || 0)).slice(0, 1) : []; }, // 同時開兩個大螢幕時，認最新開的
+  pads() { return this.role === 'tv' ? [...this.all.values()].filter(e => !e.presence.to || e.presence.to === this.me) : []; },
+  taken() { return this.role === 'tv' && [...this.all.values()].some(e => e.presence.to && e.presence.to !== this.me); }
 };
-</script>
-<script>
-
-// 大廳的 QR 碼：就是這一頁的網址加上房號
-function drawQR(code) {
-  const el = document.getElementById('qr'); if (!/^https?:$/.test(location.protocol)) { el.style.display = 'none'; return; }
-  const q = qrcode(0, 'M'); q.addData(location.origin + location.pathname + '#pad-' + code); q.make();
-  const n = q.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
-  el.setAttribute('viewBox', `-1 -1 ${n + 2} ${n + 2}`); el.firstElementChild.setAttribute('d', d);
-}
 </script>
 <script>
 /* 3D 場景：球館、球瓶、水果頭球員。全部用程式畫，沒有外部模型或圖片。 */
@@ -3268,12 +3289,89 @@ function buildScene(canvas) {
 }
 </script>
 <script>
+/* 大螢幕上的立體手機：每支連線的手機一張卡，姿態、手指、按住、力道、連線狀態都即時反映。
+   卡片是 HTML，手機本體畫在最上層的透明畫布 #hud，位置跟著卡片裡的 .slot 走。 */
+const Phones = (() => {
+  const BIG = '"Dela Gothic One","Noto Sans TC","Noto Sans CJK TC",sans-serif', cards = new Map();
+  let T, R, S, cam, cv, box, W = 0, H = 0, geo, LOOK;
+  function init() {
+    T = THREE; LOOK = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), 0.5); cv = document.getElementById('hud'); box = document.getElementById('phones');
+    R = new T.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); S = new T.Scene(); cam = new T.PerspectiveCamera(20, 1, 100, 9000);
+    S.add(new T.HemisphereLight('#ffffff', '#8a86b0', 2.1)); const d = new T.DirectionalLight('#fff4de', 2.2); d.position.set(-500, 900, 1400); S.add(d);
+    const rr = (w, h, r) => { const s = new T.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return s; };
+    const body = new T.ExtrudeGeometry(rr(0.48, 0.98, 0.07), { depth: 0.04, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 3, curveSegments: 10 }); body.translate(0, 0, -0.02);
+    const glass = new T.ShapeGeometry(rr(0.455, 0.955, 0.058), 10); { const p = glass.attributes.position, uv = glass.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 0.455 + 0.5, p.getY(i) / 0.955 + 0.5); } glass.translate(0, 0, 0.0335);
+    const lens = new T.CylinderGeometry(0.036, 0.036, 0.022, 20).rotateX(Math.PI / 2), bump = new T.ExtrudeGeometry(rr(0.2, 0.2, 0.045), { depth: 0.014, bevelEnabled: false }); bump.translate(0, 0, -0.046);
+    geo = { body, glass, lens, bump };
+  }
+  function make(id) {
+    const li = document.createElement('li'); li.className = 'ph'; li.innerHTML = '<div class="slot"></div><div class="tx"><b></b><span class="st"></span><i class="bar"><u></u></i><small></small></div>'; box.append(li);
+    const g = new T.Group(), inner = new T.Group(); g.add(inner); S.add(g); inner.position.y = 0.16; // 繞著手握的地方轉
+    const c = document.createElement('canvas'); c.width = 230; c.height = 480; const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace;
+    const shell = new T.MeshStandardMaterial({ roughness: 0.38, metalness: 0.1 }), dark = new T.MeshStandardMaterial({ color: '#1b1c2e', roughness: 0.25 }), scr = new T.MeshBasicMaterial({ map: tx, transparent: true });
+    inner.add(new T.Mesh(geo.body, shell), new T.Mesh(geo.glass, scr)); const b = new T.Mesh(geo.bump, dark); b.position.set(-0.11, 0.35, 0); inner.add(b);
+    for (const [x, y] of [[-0.15, 0.39], [-0.07, 0.31]]) { const l = new T.Mesh(geo.lens, new T.MeshStandardMaterial({ color: '#53608f', roughness: 0.1, metalness: 0.6 })); l.position.set(x, y, -0.052); inner.add(l); }
+    // 揮動的殘影
+    const N = 26, tg = new T.BufferGeometry(); tg.setAttribute('position', new T.BufferAttribute(new Float32Array(N * 6), 3)); tg.setAttribute('color', new T.BufferAttribute(new Float32Array(N * 8), 4)); const ix = []; for (let i = 0; i < N - 1; i++) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } tg.setIndex(ix);
+    const trail = new T.Mesh(tg, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, side: T.DoubleSide, depthWrite: false })); trail.frustumCulled = false; S.add(trail);
+    const ring = new T.Mesh(new T.RingGeometry(0.62, 0.68, 48), new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); S.add(ring);
+    return { li, slot: li.firstChild, name: li.querySelector('b'), st: li.querySelector('.st'), bar: li.querySelector('u'), sm: li.querySelector('small'), g, inner, c, tx, shell, scr, trail, ring, N, hist: [], q: new T.Quaternion(), goal: new T.Quaternion(), pop: 9, key: '', w: 0 };
+  }
+  function kill(id) { const k = cards.get(id); k.li.remove(); S.remove(k.g, k.trail, k.ring); k.tx.dispose(); k.trail.geometry.dispose(); cards.delete(id); }
+  function paint(k, f, d, label, on) { // 手機螢幕上的畫面
+    const g = k.c.getContext('2d'), w = 230, h = 480, tp = d.tp; g.fillStyle = on ? f.c : '#5b5f78'; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(20,35,92,.9)'; g.beginPath(); g.roundRect(77, 14, 76, 20, 10); g.fill();
+    g.fillStyle = '#1a1a3a'; g.textAlign = 'center'; g.font = `900 38px ${BIG}`; g.fillText(k.nm, w / 2, 98, w - 24);
+    g.fillStyle = d.hold ? '#b92a12' : '#ee4326'; g.beginPath(); g.roundRect(20, 238, w - 40, 212, 30); g.fill(); if (d.hold) { g.lineWidth = 9; g.strokeStyle = '#ffd23f'; g.stroke(); }
+    g.fillStyle = '#fff3d9'; g.font = `900 46px ${BIG}`; g.fillText(label, w / 2, 361, w - 60);
+    g.fillStyle = '#14235c'; g.beginPath(); g.roundRect(20, 126, w - 40, 98, 16); g.fill(); g.strokeStyle = '#ee4326'; g.lineWidth = 7; const a = Array.isArray(d.aim) ? d.aim : [0, 0], x = w / 2 + num(a[0], -1, 1) * 62; g.beginPath(); g.moveTo(x, 208); g.lineTo(x + num(a[1], -1, 1) * 60, 146); g.stroke(); g.fillStyle = f.c; g.beginPath(); g.arc(x, 206, 11, 0, 7); g.fill();
+    if (Array.isArray(tp)) { const X = num(tp[0], 0, 1) * w, Y = num(tp[1], 0, 1) * h; g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.arc(X, Y, 40, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(X, Y, 19, 0, 7); g.fill(); }
+    k.tx.needsUpdate = true;
+  }
+  /* list: [{ id, name, c, pad(連線資料或 null), cur(輪到他), st(狀態文字), big }] */
+  function update(dt, list) {
+    for (const id of [...cards.keys()]) if (!list.some(l => l.id === id)) kill(id);
+    const lb = document.getElementById('lobby'), ht = !lb.hidden && innerWidth <= innerHeight ? lb.offsetTop + 'px' : ''; if (cv.style.height !== ht) cv.style.height = ht;
+    const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+    if (w !== W || h !== H) { W = w; H = h; R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setSize(w, h, false); const D = 2600; cam.fov = 2 * Math.atan(h / 2 / D) * 180 / Math.PI; cam.aspect = w / h; cam.position.z = D; cam.updateProjectionMatrix(); }
+    const base = cv.getBoundingClientRect(), V = new T.Vector3(), Z = new T.Vector3();
+    for (const l of list) {
+      let k = cards.get(l.id); if (!k) { cards.set(l.id, k = make(l.id)); k.pop = 0; }
+      const d = l.pad ? l.pad.presence : {}, f = FRUITS[l.c], on = !!l.pad && d.vis !== 0, sensor = Array.isArray(d.o) && d.o.length === 4 && d.m === 'ok'; k.nm = l.name;
+      if (box.children[list.indexOf(l)] !== k.li) box.insertBefore(k.li, box.children[list.indexOf(l)] || null);
+      // 文字（有變才寫）
+      const set = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+      set(k.name, l.name); set(k.st, l.st); k.li.style.setProperty('--c', f.c); const cls = 'ph' + (l.big ? ' big' : '') + (on ? '' : ' off') + (d.hold ? ' hold' : ''); if (k.li.className !== cls) k.li.className = cls;
+      set(k.sm, !l.pad ? '沒有訊號' : `${Net.live(l.pad) ? '直連' : '轉送'}${l.pad.rtt ? ' ' + Math.round(l.pad.rtt) + ' 毫秒' : ''}`);
+      const pw = d.hold ? num(d.pw, 0, 1) : 0; k.w += (pw - k.w) * (pw > k.w ? 1 : 1 - Math.exp(-3 * dt)); k.bar.style.transform = `scaleX(${k.w.toFixed(3)})`;
+      if (d.hold && !k.held) { k.pop = 0; } if (!d.hold && k.held) { k.pop = 0; k.let = 0.9; } k.held = !!d.hold; k.let = Math.max(0, (k.let || 0) - dt);
+      const label = !on ? '離線' : k.let > 0 ? '放！' : d.hold ? '揮！' : l.cur ? '按住' : '等待', key = [label, on, l.c, l.name, d.hold, JSON.stringify(d.tp), JSON.stringify(d.aim)].join(); if (key !== k.key) { k.key = key; k.shell.color.set(on ? f.c : '#777b92'); paint(k, f, d, label, on); }
+      // 姿態
+      if (sensor && on) k.goal.set(num(d.o[0], -1, 1), num(d.o[1], -1, 1), num(d.o[2], -1, 1), num(d.o[3], -1, 1)).normalize(); else k.goal.setFromEuler(new T.Euler(on ? -0.15 : -0.9, on ? Math.sin(performance.now() / 900) * 0.25 : 0, on ? 0 : 0.5));
+      k.goal.premultiply(LOOK); // 稍微從上往下看，手機平放時才看得到螢幕
+      k.q.slerp(k.goal, 1 - Math.exp(-24 * dt));
+      const r = k.slot.getBoundingClientRect(), x = r.left - base.left + r.width / 2 - W / 2, y = H / 2 - (r.top - base.top + r.height / 2), size = Math.min(r.height * 0.9, r.width * 1.25); k.pop += dt;
+      const bounce = 1 + 0.16 * Math.exp(-k.pop * 5) * Math.cos(k.pop * 16); k.g.visible = r.height > 8; k.g.position.set(x, y - size * 0.1, 0); k.g.scale.setScalar(size * bounce); k.g.quaternion.copy(k.q); k.scr.opacity = 1;
+      // 殘影：揮得夠快才出現
+      V.set(0, 0.62, 0).applyQuaternion(k.q).multiplyScalar(size).add(k.g.position); Z.set(0, 0.18, 0).applyQuaternion(k.q).multiplyScalar(size).add(k.g.position);
+      const last = k.hist[0], sp = last ? Math.hypot(V.x - last[0], V.y - last[1], V.z - last[2]) / size / Math.max(dt, 0.004) : 0; k.hist.unshift([V.x, V.y, V.z, Z.x, Z.y, Z.z, Math.min(1, Math.max(0, sp - 1.6) / 4)]); k.hist.length = Math.min(k.hist.length, k.N);
+      const P = k.trail.geometry.attributes.position.array, C = k.trail.geometry.attributes.color.array, col = new T.Color(d.hold ? '#ffd23f' : '#ffffff');
+      for (let i = 0; i < k.N; i++) { const s = k.hist[Math.min(i, k.hist.length - 1)], a = s[6] * (1 - i / k.N) * 0.75; for (let j = 0; j < 6; j++) P[i * 6 + j] = s[j]; for (let j = 0; j < 2; j++) { C[i * 8 + j * 4] = col.r; C[i * 8 + j * 4 + 1] = col.g; C[i * 8 + j * 4 + 2] = col.b; C[i * 8 + j * 4 + 3] = a * (j ? 0.15 : 1); } }
+      k.trail.geometry.attributes.position.needsUpdate = k.trail.geometry.attributes.color.needsUpdate = true; k.trail.visible = k.g.visible;
+      const u = Math.min(1, k.pop / 0.5); k.ring.visible = u < 1 && k.g.visible; k.ring.position.set(x, y, -size); k.ring.scale.setScalar(size * (0.5 + u * 0.6)); k.ring.material.opacity = (1 - u) * 0.9; k.ring.material.color.set(f.c);
+    }
+    R.render(S, cam);
+  }
+  return { init, update, cards };
+})();
+</script>
+<script>
 /* 大螢幕：回合流程、計分表、配對。 */
 const TV = (() => {
   const $ = id => document.getElementById(id), { LANE, BALL, PIN, Sim } = Physics;
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let V, sim, S, raf = 0, lastT = 0, saved = null;
-  const fresh = () => ({ ph: 'lobby', players: [], len: 10, bump: false, code: (() => { let c = 0; try { c = +sessionStorage.getItem('daji.room'); } catch {} if (!(c >= 10000 && c <= 99999)) c = Net.fresh(); try { sessionStorage.setItem('daji.room', c); } catch {} return c; })(), cur: -1, res: null, streak: [], aim: [0, 0], t: 0, stand: null });
+  const fresh = () => ({ ph: 'lobby', players: [], len: 10, bump: false, cur: -1, res: null, streak: [], aim: [0, 0], t: 0, stand: null });
 
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
   const P = () => S.players[S.cur];
@@ -3284,10 +3382,10 @@ const TV = (() => {
     S = fresh(); if (data && data.tv) Object.assign(S, data.tv, { ph: data.tv.ph === 'lobby' ? 'lobby' : 'hold' });
     saved = store.get('game', null); if (saved && (Date.now() - saved.at > 3 * 36e5 || S.ph !== 'lobby')) saved = null;
     sim = new Sim();
-    Net.say({ r: 'tv', code: S.code }); Net.on(sync); bind(); sync(); ui();
+    Net.say({ r: 'tv' }); $('code').textContent = PASSWORD; drawQR(); Net.on(sync); bind(); sync(); ui();
     if (S.ph === 'hold') nextTurn();
     const boot = () => (document.fonts ? Promise.race([document.fonts.load('900 40px "Dela Gothic One"', '大吉球館').catch(() => {}), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).then(() => {
-      try { V = buildScene($('c')); } catch (e) { console.error(e); return fail(); }
+      try { V = buildScene($('c')); Phones.init(); } catch (e) { console.error(e); return fail(); }
       $('loading').hidden = true; raf = requestAnimationFrame(loop);
     });
     setTimeout(boot, 30);
@@ -3311,8 +3409,6 @@ const TV = (() => {
       const k = seen[id] || (seen[id] = { th: th ? th.id : 0, cmd: cm ? cm.id : 0 });
       if (cm && cm.id !== k.cmd) { k.cmd = cm.id; if (cm.k === 'go' && (S.ph === 'lobby' || S.ph === 'over')) begin(); }
       if (S.ph === 'aim' && allowed(id)) {
-        if (Array.isArray(d.aim)) S.aim = [num(d.aim[0], -1, 1), num(d.aim[1], -1, 1)];
-        S.hold = !!d.hold; S.phi = num(d.phi, -180, 180, 60);
         if (th && th.id !== k.th) { k.th = th.id; fire({ v: num(th.v, 3, 12, 7), s: num(th.s, -1, 1), a: num(th.a, -0.06, 0.06), m: text(th.m, 12) }, !!th.live); }
       } else if (th) k.th = th.id;
     }
@@ -3321,7 +3417,23 @@ const TV = (() => {
   // 自己的手機在線上就只收自己的；斷線或共用手機時，任何一支都能代打
   const allowed = id => { const p = P(); return !!p && (p.pad === id || !padOf(p)); };
 
-  let lastSay = '', drawn = 0;
+  // 每一格都直接讀手機的最新姿態與瞄準，不必等介面重畫
+  function follow() {
+    const pads = Net.pads().filter(q => allowed(q.peer)), own = padOf(P()), q = own || pads.find(q => q.presence.hold) || pads[0]; S.o = null; if (!q) { if (Net.pads().length) S.hold = false; return; }
+    const d = q.presence; if (Array.isArray(d.aim)) S.aim = [num(d.aim[0], -1, 1), num(d.aim[1], -1, 1)]; const h = !!d.hold; if (h !== S.hold) { S.hold = h; drawTurn(); } S.phi = num(d.phi, -180, 180, 60); S.o = attitude(d);
+  }
+  const attitude = d => d.m === 'ok' && Array.isArray(d.o) && d.o.length === 4 ? d.o.map(v => num(v, -1, 1)) : null;
+  const tipOf = o => { const [x, y, z, w] = o; return [2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)]; }; // 手機頂端朝哪：x 右 y 上 -z 往螢幕
+  function phoneList() {
+    const cur = S.cur >= 0 && S.ph !== 'lobby' && S.ph !== 'over' ? P() : null, out = [];
+    for (const p of S.players) {
+      if (!p.pad) continue; const q = padOf(p), d = q ? q.presence : {}, me = cur === p || (cur && !padOf(cur) && q);
+      const st = !q ? '斷線了，等它回來' : d.vis === 0 ? '手機螢幕關了' : d.hold ? '按住了，揮！' : S.ph === 'roll' && cur === p ? `出手 ${S.spd} 公里` : d.m === 'ask' ? '還沒開體感' : d.m === 'no' ? '用滑動丟球' : S.ph === 'lobby' ? (Array.isArray(d.tp) ? '手指按著' : '體感已開，動動看') : me && S.ph === 'aim' ? '瞄準中' : '等待中';
+      out.push({ id: p.pad, name: p.name, c: p.c, pad: q, cur: me && S.ph === 'aim', st, big: !!me });
+    }
+    return out;
+  }
+  let lastSay = '';
   function say() {
     const p = P(), o = { ph: S.ph, cur: p && S.ph !== 'lobby' ? { n: p.name, c: p.c, pad: padOf(p) ? p.pad : null, f: Rules.current(p.card) + 1, b: (p.card[Rules.current(p.card)] || []).length + 1, up: S.stand } : null, res: S.res, np: S.players.length, turn: S.turn || 0 };
     const j = JSON.stringify(o); if (j !== lastSay) { lastSay = j; Net.say(o); }
@@ -3372,7 +3484,7 @@ const TV = (() => {
   }
   function over() { S.ph = 'over'; S.t = 0; store.set('game', null); Sound.strike(); ui(); }
   function lobby() { S.ph = 'lobby'; S.cur = -1; S.res = null; sim.rack(); store.set('game', null); saved = null; ui(); sync(); }
-  const snap = () => ({ players: S.players.map(p => ({ ...p })), len: S.len, bump: S.bump, cur: S.cur, stand: S.stand, code: S.code, ph: S.ph, turn: S.turn });
+  const snap = () => ({ players: S.players.map(p => ({ ...p })), len: S.len, bump: S.bump, cur: S.cur, stand: S.stand, ph: S.ph, turn: S.turn });
   function keep() { if (S.players.some(p => p.card && p.card[0].length)) store.set('game', { at: Date.now(), tv: snap() }); }
 
   // ── 每一格畫面 ──
@@ -3381,7 +3493,7 @@ const TV = (() => {
   function tick(dt) {
     S.t += dt; const port = innerWidth <= innerHeight, p = P(), who = p ? V.folk[p.c] : null;
     let stiff = 4;
-    V.bump.visible = S.bump;
+    V.bump.visible = S.bump; if (S.ph === 'aim') follow();
     V.folk.forEach((f, i) => { f.g.visible = S.ph === 'lobby' || f === who; });
     if (S.ph === 'lobby') idle(dt, port);
     else if (who) {
@@ -3390,11 +3502,11 @@ const TV = (() => {
       who.leg[0].rotation.x = 0; who.leg[1].rotation.x = 0; who.arm[1].rotation.set(0.2, 0, 0.5);
       V.aim.visible = S.ph === 'aim' || S.ph === 'swing'; V.aim.position.x = S.bx; V.aim.rotation.y = -a;
       let tgt = 58;
-      if (S.ph === 'aim') { if (S.hold) tgt = Math.max(-115, Math.min(150, S.phi)); else tgt = 58 + Math.sin(S.t * 2) * 4; if (S.auto) tgt = 58 - S.auto * 118; }
+      if (S.ph === 'aim') { if (S.hold) tgt = Math.max(-115, Math.min(150, S.phi)); else if (S.o) { const t = tipOf(S.o); tgt = Math.max(-100, Math.min(125, Math.atan2(-t[2], -t[1]) * 180 / Math.PI)); S.side = lerp(S.side || 0, Math.max(-0.7, Math.min(0.7, t[0])), 0.2); } else tgt = 58 + Math.sin(S.t * 2) * 4; if (S.auto) tgt = 58 - S.auto * 118; }
       if (S.ph === 'swing') { const u = S.t; tgt = u < 0.42 ? lerp(58, -72, ease(u / 0.42)) : lerp(-72, 40, ((u - 0.42) / 0.17) ** 1.4); if (u > 0.57) launch(); }
       if (S.ph === 'roll' || S.ph === 'result') tgt = S.t < 0.3 && S.ph === 'roll' ? 135 : 70;
       S.arm = lerp(S.arm === undefined ? 58 : S.arm, tgt, S.ph === 'swing' ? 1 : 1 - Math.exp(-22 * dt));
-      who.arm[0].rotation.set(-S.arm * Math.PI / 180 - 0.12, 0, 0);
+      if (S.ph !== 'aim' || S.hold || !S.o) S.side = (S.side || 0) * 0.8; who.arm[0].rotation.set(-S.arm * Math.PI / 180 - 0.12, 0, -S.side);
       const lunge = S.ph === 'roll' ? Math.max(0, 1 - S.t * 0.8) : S.ph === 'swing' ? ease((S.t - 0.35) / 0.2) : 0;
       who.leg[0].rotation.x = 0.55 * lunge; who.leg[1].rotation.x = -0.6 * lunge; who.g.position.y = -0.05 * lunge; who.hip.rotation.x = 0.12 + 0.35 * lunge;
       if (S.ph === 'aim' || S.ph === 'swing') {
@@ -3414,7 +3526,7 @@ const TV = (() => {
     else if (S.ph === 'result' && S.t > (S.res.k === 'strike' ? 2.5 : 1.8)) { S.ph = 'sweep'; S.t = 0; S.down = sim.pins.map((q, i) => q.up && !sim.standing[i]); const f = Rules.current(P().card); S.changed = f < 0 || !P().card[f].length; if (S.changed) S.stand = null; ui(); }
     if (S.ph !== 'sweep') V.pins.forEach((m, i) => { const q = sim.pins[i]; m.visible = q.up && q.py > LANE.PIT_Y + 0.05; m.position.set(q.px, q.py, q.pz); m.quaternion.set(q.qx, q.qy, q.qz, q.qw); });
     if (S.auto && S.ph === 'aim') { S.auto = Math.min(1, S.auto + dt / 1.1); $('power').value = S.auto; }
-    V.frame(dt, stiff);
+    V.frame(dt, stiff); if (!S.hidePhones) Phones.update(dt, phoneList());
   }
   function ballCam(dt, port) {
     const b = sim.ball, B = V.ball;
@@ -3449,9 +3561,12 @@ const TV = (() => {
       f.g.position.set((i - 1.5) * 0.6, on ? Math.abs(Math.sin(t)) * 0.1 : 0, 0.9 - (i % 2) * 0.18); f.g.rotation.set(0, Math.sin(t * 0.5) * 0.18, 0);
       f.hip.rotation.set(0, 0, Math.sin(t * 0.5) * 0.04); f.head.rotation.set(0, 0, Math.sin(t * 0.5 + 1) * 0.08); f.leg.forEach(l => l.rotation.x = 0);
       f.arm[0].rotation.set(0, 0, on ? -2.5 + Math.sin(t * 2) * 0.25 : -0.16); f.arm[1].rotation.set(0, 0, 0.16);
+      // 大廳裡，球員的手會跟著你的手機指
+      const pl = S.players.find(p => p.c === i && padOf(p)), o = pl && attitude(padOf(pl).presence); if (o) { const t = tipOf(o); aimArm(f.arm[1], [t[0], t[1], -t[2]]); f.arm[0].rotation.z = -0.16; }
     });
-    V.look(0, 1.05, 5.3, 0, port ? 0.8 : 0.86, 0.4, port ? 31 : 36, port ? 0 : -0.225);
+    const got = Net.pads().length && !port; V.look(0, 1.05, got ? 6 : 5.3, 0, port ? 0.8 : 0.86, 0.4, port ? 31 : 36, port ? 0 : -0.225, got ? 0.17 : 0);
   }
+  let qa, va, vb; function aimArm(arm, t) { qa = qa || new THREE.Quaternion(); va = va || new THREE.Vector3(0, -1, 0); vb = vb || new THREE.Vector3(); arm.rotation.set(0, 0, 0); qa.setFromUnitVectors(va, vb.set(Math.max(t[0], -0.25), t[1], t[2]).normalize()); arm.quaternion.copy(qa); }
   function sounds() {
     const b = sim.ball, ev = sim.events.splice(0); let n = 0;
     Sound.roll(b.dead ? 0 : (sim.gutter ? 0.5 : 0.32), Math.abs(b.vz));
@@ -3461,11 +3576,11 @@ const TV = (() => {
   // ── 介面 ──
   const rank = () => S.players.map(p => ({ ...p, s: p.card ? Rules.score(p.card) : 0 })).sort((a, b) => b.s - a.s);
   function ui() {
-    if (!S) return; if (drawn !== S.code) { drawn = S.code; $('code').textContent = S.code; drawQR(S.code); } const ph = S.ph, p = P(), L = ph === 'lobby', playing = !L && ph !== 'over';
+    if (!S) return; const ph = S.ph, p = P(), L = ph === 'lobby', playing = !L && ph !== 'over';
     $('tv').dataset.ph = ph; $('lobby').hidden = !L; $('board').hidden = !playing; $('over').hidden = ph !== 'over'; $('turn').hidden = !playing; $('quit').hidden = !playing; if (!playing) $('manual').hidden = true;
     if (L) {
       const n = Net.pads().length;
-      $('net').textContent = Net.state === 'off' ? Net.why + '也可以先用滑鼠或鍵盤玩。' : Net.state === 'slow' ? '連線比較久，可以先用滑鼠或鍵盤玩。' : Net.state === 'wait' ? '正在開啟連線…' : n ? n + ' 支手機已連上' : '等手機連進來…';
+      $('net').textContent = Net.state === 'off' ? Net.why + '也可以先用滑鼠或鍵盤玩。' : Net.state === 'slow' ? '連線比較久，可以先用滑鼠或鍵盤玩。' : Net.state === 'wait' ? '正在開啟連線…' : Net.taken() ? '手機連到另一個比較新的大螢幕了，重新整理這頁可以搶回來。' : n ? n + ' 支手機已連上' : '等手機連進來…';
       $('net').dataset.on = n ? 1 : '';
       $('folks').replaceChildren(...S.players.map((q, i) => {
         const li = el('li'); li.style.setProperty('--c', FRUITS[q.c].c); li.append(el('b', '', q.name), el('span', '', padOf(q) ? '自己的手機' : Net.pads().length ? '共用手機' : '用這台玩'));
@@ -3475,7 +3590,7 @@ const TV = (() => {
       for (const b of $('len').children) b.setAttribute('aria-pressed', +b.value === S.len);
       $('bump').checked = S.bump;
     }
-    if (playing) { drawBoard(); drawTurn(); }
+    if (playing) { drawBoard(); drawTurn(); $('phones').style.setProperty('--bt', $('board').offsetHeight + 'px'); }
     if (ph === 'over') {
       const r = rank(); $('winner').textContent = r.length > 1 ? r[0].name + '獲勝' : '打完了，' + r[0].s + ' 分';
       $('ranks').replaceChildren(...r.map(q => { const li = el('li'); li.style.setProperty('--c', FRUITS[q.c].c); li.append(el('b', '', q.name), el('strong', '', q.s)); return li; }));
@@ -3510,7 +3625,7 @@ const TV = (() => {
     $('len').onclick = e => { if (e.target.value) { S.len = +e.target.value; Sound.click(); ui(); } };
     $('bump').onchange = e => { S.bump = e.target.checked; ui(); };
     $('go').onclick = begin; $('again').onclick = begin; $('home').onclick = lobby;
-    $('resume').onclick = () => { const code = S.code; Object.assign(S, saved.tv, { code }); saved = null; S.changed = false; nextTurn(); };
+    $('resume').onclick = () => { Object.assign(S, saved.tv); saved = null; S.changed = false; nextTurn(); };
     $('quit').onclick = () => { if (S.confirm || S.ph === 'over') return lobby(); S.confirm = true; $('quit').textContent = '確定結束？'; setTimeout(() => { S.confirm = false; $('quit').textContent = '結束這場'; }, 2500); };
     $('mute').onclick = () => { if (Sound.ready()) Sound.muted = !Sound.muted; ui(); };
     $('full').onclick = () => { const d = document; try { (d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen()).catch(() => {}); } catch {} };
@@ -3533,15 +3648,15 @@ const TV = (() => {
 /* 手機手把。 */
 const Pad = (() => {
   const $ = id => document.getElementById(id), sw = new Swing();
-  let tv = null, code = store.get('code', 0), c = store.get('c', Math.floor(Math.random() * 4)), name = store.get('name', ''), motion = 'ask', perm = null, permState = '';
+  let tv = null, c = store.get('c', Math.floor(Math.random() * 4)), name = store.get('name', ''), motion = 'ask', perm = null, permState = '';
   let x = 0, tx = 0, mode = 'swing', held = false, lastRes = null, lastTurn = 0, sent = 0, got = 0;
   const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   async function start() {
-    document.body.dataset.role = 'pad'; $('pad').hidden = false; const m = /^#pad-(\d{5})$/.exec(location.hash); if (m) Net.join(+m[1]);
+    document.body.dataset.role = 'pad'; $('pad').hidden = false; try { history.replaceState(null, '', '#pad'); } catch {}
     sw.auto = store.get('auto', false); sw.gain = store.get('gain', 1); $('auto').checked = sw.auto; $('gain').value = sw.gain; $('name').value = name; sw.onAuto = out;
-    $('jgo').onsubmit = e => { e.preventDefault(); const n = +$('jcode').value; if (n >= 10000 && n <= 99999) { Sound.unlock(); try { history.replaceState(null, '', '#pad-' + n); } catch {} Net.join(n); } }; bind(); Net.on(sync); Net.say({ r: 'pad', c, n: name }); aim(); sync();
+    bind(); touch(); Net.on(sync); Net.say({ r: 'pad', c, n: name, m: motion, vis: 1 }); aim(); sync();
     const h = window.claude && claude.hot; if (h && h.snapshot) h.snapshot(() => ({ role: 'pad' }));
     try { perm = window.claude && claude.use ? await claude.use('permissions') : null; if (perm && perm.state) permState = String(await perm.state('motion')); } catch {}
     const DM = window.DeviceMotionEvent;
@@ -3555,34 +3670,48 @@ const Pad = (() => {
     try {
       if (perm && perm.request && permState !== 'granted' && permState !== 'unavailable') { $('mmsg').textContent = '請按「允許」，頁面會自動重新整理一次。'; await perm.request(['motion']); permState = String(perm.state ? await perm.state('motion') : ''); }
       const ask = [DM, DO].filter(e => e && typeof e.requestPermission === 'function').map(e => e.requestPermission());
-      const r = await Promise.all(ask); if (r.some(v => v !== 'granted')) { motion = 'no'; return ui(); }
+      const r = await Promise.all(ask); if (r.some(v => v !== 'granted')) { motion = 'no'; Net.say({ m: motion }); return ui(); }
     } catch (e) { if (e && e.name === 'NotAllowedError' && permState === 'granted' && !enable.again) { enable.again = 1; $('mmsg').textContent = '再按一次就好。'; return; } }
     listen();
   }
   function listen() {
     if (listen.on) return check(); listen.on = true;
     addEventListener('deviceorientation', e => {
-      if (e.alpha === null && e.beta === null) return; got++; if (motion !== 'ok') { motion = 'ok'; ui(); }
+      if (e.alpha === null && e.beta === null) return; got++; if (motion !== 'ok') { motion = 'ok'; Net.say({ m: motion }); ui(); }
       sw.orient(e.timeStamp || performance.now(), e.alpha || 0, e.beta || 0, e.gamma || 0);
-      if (held) { const now = performance.now(); if (now - sent > 30) { sent = now; Net.say({ phi: Math.round(sw.phi) }); $('hold').style.setProperty('--w', clamp(sw.smooth() / 700, 0, 1)); } }
+      if (got === 12) face(); // 剛開啟時，先假設你正對著大螢幕
+      const now = performance.now(); if (now - sent < 32) return; sent = now;
+      const p = { o: pose() }; if (held) { p.phi = Math.round(sw.phi); p.pw = Math.round(clamp(sw.smooth() / 700, 0, 1) * 100) / 100; $('hold').style.setProperty('--w', p.pw); }
+      Net.say(p);
     });
     addEventListener('devicemotion', e => { const r = e.rotationRate; if (r && r.alpha !== null) sw.motion(e.timeStamp || performance.now(), Math.hypot(r.alpha || 0, r.beta || 0, r.gamma || 0)); });
     check();
   }
-  const check = () => { $('mmsg').textContent = '偵測感應器…'; setTimeout(() => { if (!got) { motion = 'no'; ui(); } }, 1400); };
+  // ── 姿態：換算成「人面向大螢幕時看到的樣子」，x 右、y 上、-z 往螢幕 ──
+  let yaw = 0;
+  function face(tipOnly) { // 把手機現在朝的方向當成大螢幕方向
+    if (!sw.q) return; const [x, y, z, w] = sw.q, u = SwingMath.tip(sw.q), b = [-2 * (x * z + w * y), -2 * (y * z - w * x)];
+    const k = tipOnly ? 0 : 1, fx = u[0] + b[0] * k, fy = u[1] + b[1] * k; if (Math.hypot(fx, fy) > 0.2) yaw = Math.atan2(-fx, fy);
+  }
+  function pose() { const q = SwingMath.mul([-Math.SQRT1_2, 0, 0, Math.SQRT1_2], SwingMath.mul([0, 0, Math.sin(-yaw / 2), Math.cos(-yaw / 2)], sw.q)); return q.map(v => Math.round(v * 1000) / 1000); }
+  function touch() { // 手指在手機螢幕上的位置（0~1）
+    let t = 0; const at = e => { const n = performance.now(); if (e.type === 'pointermove' && (n - t < 45 || !Net.last.tp)) return; t = n; Net.say({ tp: [Math.round(e.clientX / innerWidth * 100) / 100, Math.round(e.clientY / innerHeight * 100) / 100] }); };
+    addEventListener('pointerdown', at, true); addEventListener('pointermove', at, true); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => Net.say({ tp: null }), true);
+  }
+  const check = () => { $('mmsg').textContent = '偵測感應器…'; setTimeout(() => { if (!got) { motion = 'no'; Net.say({ m: motion }); ui(); } }, 1400); };
 
   // ── 配對 ──
   function sync() {
     const all = Net.tvs(); let t = tv && all.find(p => p.peer === tv);
-    if (!t) { const mine = all.filter(p => p.isMe), pick = all.filter(p => p.presence.code === code); t = pick.length === 1 ? pick[0] : all.length === 1 ? all[0] : mine.length === 1 && all.length === 1 ? mine[0] : null; if (t) join(t); else tv = null; }
+    if (!t) { t = all[0]; if (t) join(t); else tv = null; }
     ui();
   }
-  function join(t) { tv = t.peer; code = t.presence.code; store.set('code', code); Net.say({ to: tv }); buzz(30); lastRes = null; }
+  function join(t) { tv = t.peer; Net.say({ to: tv }); buzz(30); lastRes = null; }
   const view = () => { const t = Net.tvs().find(p => p.peer === tv); return t ? t.presence : null; };
   const mine = d => d && d.ph === 'aim' && d.cur && (d.cur.pad === null || d.cur.pad === Net.me);
 
   // ── 出手 ──
-  function press() { const d = view(); if (!mine(d) || held) return; held = true; Sound.unlock(); buzz(25); sw.press(); Net.say({ hold: 1, phi: Math.round(sw.phi || 60) }); ui(); }
+  function press() { const d = view(); if (!mine(d) || held) return; held = true; Sound.unlock(); buzz(25); if (sw.q && Math.abs(SwingMath.tip(sw.q)[2]) < 0.8) face(true); sw.press(); Net.say({ hold: 1, phi: Math.round(sw.phi || 60), pw: 0 }); ui(); }
   function letGo() { if (!held) return; const o = sw.release(performance.now()); if (o) out(o); else { held = false; Net.say({ hold: 0 }); ui(); } }
   function out(o) {
     held = false; $('hold').style.setProperty('--w', 0);
@@ -3603,11 +3732,9 @@ const Pad = (() => {
   function ui() {
     const d = view(), lobby = d && (d.ph === 'lobby' || d.ph === 'over'), f = FRUITS[c]; $('pad').style.setProperty('--c', f.c); $('pad').style.setProperty('--d', f.d);
     if (motion === 'no') mode = 'slide'; else if (motion === 'ok' && !ui.pick) mode = 'swing';
-    show('p-join', !d); show('p-setup', !!lobby); show('p-play', !!d && !lobby); $('plane').textContent = d ? `房號 ${num(d.code, 0, 99999)}` : '';
+    show('p-join', !d); show('p-setup', !!lobby); show('p-play', !!d && !lobby); $('plane').textContent = d ? '已連上大螢幕' : ''; show('aimtv', motion === 'ok'); show('aimtv2', motion === 'ok' && mode === 'swing');
     if (!d) {
-      const all = Net.tvs(); $('jmsg').textContent = Net.state === 'off' ? Net.why : Net.code ? '連線中…' : '輸入大螢幕上的五位數字。';
-      $('tvs').replaceChildren(...all.map(p => { const b = document.createElement('button'); b.type = 'button'; b.textContent = `第 ${num(p.presence.code, 0, 99)} 球道`; b.onclick = () => { join(p); ui(); }; return b; }));
-      return;
+      $('jmsg').textContent = Net.state === 'off' ? Net.why : '連線中…'; return;
     }
     if (lobby) {
       [...$('fruit').children].forEach((b, i) => b.setAttribute('aria-pressed', i === c));
@@ -3627,7 +3754,7 @@ const Pad = (() => {
   function bind() {
     $('fruit').replaceChildren(...FRUITS.map((f, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = f.n; b.style.setProperty('--c', f.c); b.onclick = () => { c = i; store.set('c', c); Net.say({ c }); ui(); }; return b; }));
     $('name').oninput = e => { name = text(e.target.value, 8); store.set('name', name); Net.say({ n: name }); };
-    $('men').onclick = enable; $('men2').onclick = enable; $('pgo').onclick = () => { Sound.unlock(); Net.say({ cmd: { id: Date.now(), k: 'go' } }); };
+    for (const i of ['aimtv', 'aimtv2']) $(i).onclick = () => { face(); buzz(30); say2('對正了'); ui(); }; $('men').onclick = enable; $('men2').onclick = enable; $('pgo').onclick = () => { Sound.unlock(); Net.say({ cmd: { id: Date.now(), k: 'go' } }); };
     $('auto').onchange = e => { sw.auto = e.target.checked; store.set('auto', sw.auto); }; $('gain').oninput = e => { sw.gain = +e.target.value; store.set('gain', sw.gain); };
     $('mode').onclick = () => { ui.pick = 1; mode = mode === 'swing' ? 'slide' : 'swing'; ui(); };
     const H = $('hold'); H.addEventListener('pointerdown', e => { e.preventDefault(); try { H.setPointerCapture(e.pointerId); } catch {} press(); });
@@ -3657,15 +3784,29 @@ const Pad = (() => {
 })();
 </script>
 <script>
-
+/* 進站：密碼 → 選這台要當大螢幕還是手把（電腦直接當大螢幕） */
+// 大廳的 QR 碼：這一頁的網址加 #pad
+function drawQR() {
+  const el = document.getElementById('qr'); if (!/^https?:$/.test(location.protocol)) { el.style.display = 'none'; return; }
+  const q = qrcode(0, 'M'); q.addData(location.origin + location.pathname + '#pad'); q.make();
+  const n = q.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+  el.setAttribute('viewBox', `-1 -1 ${n + 2} ${n + 2}`); el.firstElementChild.setAttribute('d', d);
+}
 {
   const $ = id => document.getElementById(id);
   const dots = (sx, sy, ox, oy, r) => Physics.SPOTS.map(([x, z]) => `<circle cx="${ox + x / 0.3048 * sx}" cy="${oy + (z + Physics.LANE.L) / 0.264 * sy}" r="${r}"/>`).join('');
   $('deck').querySelector('g').innerHTML = dots(16, 15, 32, 50, 6); $('ap').innerHTML = dots(22, 9, 150, 46, 5.5);
-  const run = r => { $('pick').hidden = true; if (r === 'pad') { Net.init('pad'); Pad.start(); } else { TV.start(); Net.init('tv'); } };
-  const h = location.hash, touch = matchMedia('(hover:none) and (pointer:coarse)').matches;
-  if (/^#pad/.test(h)) run('pad'); else if (h === '#tv' || !touch) run('tv');
-  else { $('pick').hidden = false; $('as-pad').onclick = () => run('pad'); $('as-tv').onclick = () => run('tv'); }
+  const run = r => { $('pick').hidden = true; if (r === 'pad') Pad.start(); else TV.start(); Net.init(r); };
+  const enter = () => {
+    $('gate').hidden = true; const h = location.hash, touch = matchMedia('(hover:none) and (pointer:coarse)').matches;
+    if (/^#pad/.test(h)) run('pad'); else if (h === '#tv' || !touch) run('tv');
+    else { $('pick').hidden = false; $('as-pad').onclick = () => run('pad'); $('as-tv').onclick = () => run('tv'); }
+  };
+  if (store.get('pw', '') === PASSWORD) enter();
+  else {
+    $('gate').hidden = false; $('pw').focus();
+    $('gform').onsubmit = e => { e.preventDefault(); const v = $('pw').value.trim().toLowerCase(); if (v !== PASSWORD) { $('gmsg').textContent = '密碼不對，再試一次。'; $('pw').select(); return; } store.set('pw', v); Sound.unlock(); enter(); };
+  }
 }
 </script>
 </body>
